@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:">
+  <title>番茄钟</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Tab 导航 -->
+    <nav class="tab-bar">
+      <button class="tab-btn active" data-tab="timer">计时</button>
+      <button class="tab-btn" data-tab="history">历史</button>
+      <button class="tab-btn" data-tab="settings">设置</button>
+    </nav>
+
+    <!-- 计时页面 -->
+    <div class="tab-content active" id="tab-timer">
+      <div class="timer-section">
+        <!-- SVG 进度环 -->
+        <div class="ring-container">
+          <svg viewBox="0 0 200 200" class="progress-ring">
+            <circle cx="100" cy="100" r="90"
+                    class="ring-bg" />
+            <circle cx="100" cy="100" r="90"
+                    class="ring-fill"
+                    id="ring-fill"
+                    stroke-dasharray="565.48"
+                    stroke-dashoffset="0" />
+          </svg>
+          <div class="ring-content">
+            <span class="timer-text" id="timer-text">25:00</span>
+            <span class="mode-label" id="mode-label">准备工作</span>
+          </div>
+        </div>
+
+        <!-- 控制按钮 -->
+        <div class="controls">
+          <button class="btn btn-primary" id="btn-start">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M5 3l14 7-14 7V3z"/>
+            </svg>
+            开始
+          </button>
+          <button class="btn btn-secondary" id="btn-pause" disabled>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <rect x="4" y="3" width="4" height="14" rx="1"/>
+              <rect x="12" y="3" width="4" height="14" rx="1"/>
+            </svg>
+            暂停
+          </button>
+          <button class="btn btn-secondary" id="btn-reset">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 3a7 7 0 017 7h2l-3 4-3-4h2a5 5 0 00-5-5V3z"/>
+            </svg>
+            重置
+          </button>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="stats">
+          <div class="stat-item">
+            <span class="stat-value" id="stat-sessions">0</span>
+            <span class="stat-label">今日专注</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-value" id="stat-today">0 分钟</span>
+            <span class="stat-label">今日累计</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-value" id="stat-streak">0</span>
+            <span class="stat-label">连续天数</span>
+          </div>
+        </div>
+
+        <!-- 跳过按钮 -->
+        <button class="btn btn-skip" id="btn-skip" style="display:none;">
+          跳过休息，继续工作
+        </button>
+      </div>
+    </div>
+
+    <!-- 历史页面 -->
+    <div class="tab-content" id="tab-history">
+      <div class="history-section">
+        <h3>最近记录</h3>
+        <div class="history-list" id="history-list">
+          <p class="empty-hint">还没有完成的番茄记录，开始第一个吧！</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置页面 -->
+    <div class="tab-content" id="tab-settings">
+      <div class="settings-section">
+        <h3>计时设置</h3>
+
+        <div class="setting-group">
+          <label class="setting-label" for="set-work">工作时长（分钟）</label>
+          <input type="number" class="setting-input" id="set-work" min="1" max="120" value="25">
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="set-short-break">短休息时长（分钟）</label>
+          <input type="number" class="setting-input" id="set-short-break" min="1" max="60" value="5">
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="set-long-break">长休息时长（分钟）</label>
+          <input type="number" class="setting-input" id="set-long-break" min="1" max="60" value="15">
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="set-interval">长休息间隔（次）</label>
+          <input type="number" class="setting-input" id="set-interval" min="1" max="10" value="4">
+        </div>
+
+        <h3>行为设置</h3>
+
+        <div class="setting-group setting-toggle">
+          <label class="setting-label" for="set-auto-break">自动开始休息</label>
+          <input type="checkbox" class="toggle-input" id="set-auto-break">
+        </div>
+
+        <div class="setting-group setting-toggle">
+          <label class="setting-label" for="set-auto-work">自动开始工作</label>
+          <input type="checkbox" class="toggle-input" id="set-auto-work">
+        </div>
+
+        <div class="setting-group setting-toggle">
+          <label class="setting-label" for="set-notification">启用通知</label>
+          <input type="checkbox" class="toggle-input" id="set-notification" checked>
+        </div>
+
+        <div class="setting-group setting-toggle">
+          <label class="setting-label" for="set-sound">启用提示音</label>
+          <input type="checkbox" class="toggle-input" id="set-sound" checked>
+        </div>
+
+        <button class="btn btn-secondary btn-reset-settings" id="btn-reset-settings">
+          恢复默认设置
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 音频 -->
+  <audio id="chime" preload="auto"></audio>
+
+  <script src="storage.js"></script>
+  <script src="timer.js"></script>
+  <script src="ring.js"></script>
+  <script src="notifications.js"></script>
+  <script src="history.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
